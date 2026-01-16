@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COOPSEY - Autonomous Trading Bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-yellow: #FFD700;
+            --dark-yellow: #B8860B;
+            --pure-black: #000000;
+            --off-black: #0A0A0A;
+            --dark-gray: #1A1A1A;
+            --accent-glow: rgba(255, 215, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--pure-black);
+            color: var(--primary-yellow);
+            overflow-x: hidden;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            padding: 40px 0;
+            border-bottom: 2px solid var(--dark-yellow);
+            margin-bottom: 60px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px var(--accent-glow), 0 0 40px var(--accent-glow);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                text-shadow: 0 0 20px var(--accent-glow), 0 0 40px var(--accent-glow);
+            }
+            50% {
+                text-shadow: 0 0 30px var(--accent-glow), 0 0 60px var(--accent-glow), 0 0 80px var(--accent-glow);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--dark-gray);
+            padding: 20px 30px;
+            border: 1px solid var(--dark-yellow);
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.3s backwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .status-label {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .online-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pulse-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-yellow);
+            border-radius: 50%;
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                box-shadow: 0 0 0 0 var(--accent-glow);
+            }
+            50% {
+                box-shadow: 0 0 0 10px transparent;
+            }
+        }
+
+        .info-section {
+            background: var(--off-black);
+            border: 1px solid var(--dark-yellow);
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+
+        .info-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .info-section p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            background: var(--dark-gray);
+            border: 1px solid var(--dark-yellow);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            background: var(--off-black);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-5px);
+        }
+
+        .feature h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .trading-feed {
+            background: var(--off-black);
+            border: 1px solid var(--dark-yellow);
+            padding: 30px;
+            animation: fadeIn 1s ease-out 0.7s backwards;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dark-yellow);
+        }
+
+        .feed-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .feed-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .feed-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .feed-container::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+        }
+
+        .feed-container::-webkit-scrollbar-thumb {
+            background: var(--dark-yellow);
+        }
+
+        .trade-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto;
+            gap: 20px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: var(--dark-gray);
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .trade-item.buy {
+            border-left-color: #00FF00;
+        }
+
+        .trade-item.sell {
+            border-left-color: #FF0000;
+        }
+
+        .trade-item:hover {
+            background: var(--pure-black);
+            transform: translateX(5px);
+        }
+
+        .trade-time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            opacity: 0.6;
+            min-width: 80px;
+        }
+
+        .trade-type {
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .trade-type.buy {
+            color: #00FF00;
+        }
+
+        .trade-type.sell {
+            color: #FF0000;
+        }
+
+        .trade-token {
+            font-size: 0.95rem;
+        }
+
+        .trade-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .trade-profit {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .profit-arrow {
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid var(--dark-yellow);
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+                letter-spacing: 4px;
+            }
+
+            .status-bar {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .trade-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .trade-amount, .trade-profit {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">COOPSEY</div>
+            <div class="subtitle">Autonomous Trading Bot</div>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">Status</div>
+                <div class="status-value online-indicator">
+                    <span class="pulse-dot"></span>
+                    ONLINE
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Uptime</div>
+                <div class="status-value" id="uptime">24/7</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Total Trades</div>
+                <div class="status-value" id="totalTrades">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">COOPSEY Holdings</div>
+                <div class="status-value" id="holdings">0.00</div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>About Coopsey</h2>
+            <p>Named after the infamous KOL Cupsey, Coopsey was designed to become a better trader through relentless automation and discipline. While human traders sleep, doubt, and hesitate, Coopsey trades.</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <h3>24/7 Trading</h3>
+                    <p>Never sleeps. Never stops. Always active in the markets.</p>
+                </div>
+                <div class="feature">
+                    <h3>Automated Execution</h3>
+                    <p>Lightning-fast order execution without emotion or hesitation.</p>
+                </div>
+                <div class="feature">
+                    <h3>Profit Reinvestment</h3>
+                    <p>All profits automatically dumped into COOPSEY token holdings.</p>
+                </div>
+                <div class="feature">
+                    <h3>Continuous Learning</h3>
+                    <p>Analyzing patterns and adapting strategies around the clock.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="trading-feed">
+            <div class="feed-header">
+                <h2>Live Trading Feed</h2>
+                <div class="online-indicator">
+                    <span class="pulse-dot"></span>
+                    ACTIVE
+                </div>
+            </div>
+            <div class="feed-container" id="tradingFeed">
+                <!-- Trades will be inserted here -->
+            </div>
+        </div>
+
+        <footer>
+            <p>COOPSEY - Autonomous Trading System - Inspired by Cupsey</p>
+        </footer>
+    </div>
+
+    <script>
+        const tokens = ['ETH', 'BTC', 'SOL', 'MATIC', 'AVAX', 'LINK', 'UNI', 'AAVE', 'PEPE', 'DOGE'];
+        const trades = [];
+        let totalTrades = 0;
+        let coopseyHoldings = 0;
+
+        function getRandomToken() {
+            return tokens[Math.floor(Math.random() * tokens.length)];
+        }
+
+        function getRandomAmount() {
+            return (Math.random() * 0.5 + 0.01).toFixed(4);
+        }
+
+        function getRandomProfit() {
+            const profit = (Math.random() * 15 + 1).toFixed(2);
+            const isPositive = Math.random() > 0.3; // 70% chance of profit
+            return isPositive ? profit : -profit;
+        }
+
+        function formatTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function createTradeElement(trade) {
+            const div = document.createElement('div');
+            div.className = `trade-item ${trade.type}`;
+            
+            const profitValue = parseFloat(trade.profit);
+            const profitColor = profitValue >= 0 ? '#00FF00' : '#FF0000';
+            const profitArrow = profitValue >= 0 ? '↑' : '↓';
+            
+            div.innerHTML = `
+                <div class="trade-time">${trade.time}</div>
+                <div class="trade-type ${trade.type}">${trade.type}</div>
+                <div class="trade-token">${trade.token}</div>
+                <div class="trade-amount">${trade.amount} ${trade.token}</div>
+                <div class="trade-profit" style="color: ${profitColor}">
+                    <span class="profit-arrow">${profitArrow}</span>$${Math.abs(profitValue).toFixed(2)}
+                </div>
+            `;
+            
+            return div;
+        }
+
+        function generateTrade() {
+            const isBuy = Math.random() > 0.5;
+            const token = getRandomToken();
+            const amount = getRandomAmount();
+            const profit = getRandomProfit();
+            
+            const trade = {
+                time: formatTime(),
+                type: isBuy ? 'buy' : 'sell',
+                token: token,
+                amount: amount,
+                profit: profit
+            };
+
+            // Update holdings
+            if (parseFloat(profit) > 0) {
+                coopseyHoldings += Math.abs(parseFloat(profit));
+                document.getElementById('holdings').textContent = coopseyHoldings.toFixed(2);
+            }
+
+            trades.unshift(trade);
+            totalTrades++;
+            document.getElementById('totalTrades').textContent = totalTrades.toLocaleString();
+            
+            const feedContainer = document.getElementById('tradingFeed');
+            const tradeElement = createTradeElement(trade);
+            feedContainer.insertBefore(tradeElement, feedContainer.firstChild);
+            
+            // Keep only last 50 trades in DOM
+            if (trades.length > 50) {
+                trades.pop();
+                if (feedContainer.lastChild) {
+                    feedContainer.removeChild(feedContainer.lastChild);
+                }
+            }
+        }
+
+        // Generate initial trades
+        for (let i = 0; i < 15; i++) {
+            setTimeout(() => generateTrade(), i * 100);
+        }
+
+        // Continue generating trades
+        setInterval(generateTrade, 3000 + Math.random() * 4000);
+
+        // Update uptime counter
+        let uptimeSeconds = 0;
+        setInterval(() => {
+            uptimeSeconds++;
+            const hours = Math.floor(uptimeSeconds / 3600);
+            const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+            const seconds = uptimeSeconds % 60;
+            document.getElementById('uptime').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    </script>
+</body>
+</html>
